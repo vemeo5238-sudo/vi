@@ -53,3 +53,7 @@ a.dep__opt:hover { border-color: #c9a868; box-shadow: 0 6px 18px rgba(0,0,0,.08)
 }
 .gallery[data-cols="3"] { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 560px) { .gallery[data-cols="3"] { grid-template-columns: repeat(2, 1fr); } }
+
+/* Dong phu "First time booking only" trong tab uu dai */
+.sidetab .sidetab__btn span, .sidetab .sidetab__btn small { display: block; }
+.sidetab .sidetab__btn small { margin-left: 4px; font: 500 10px var(--sans); letter-spacing: .08em; text-transform: uppercase; opacity: .75; white-space: nowrap; }

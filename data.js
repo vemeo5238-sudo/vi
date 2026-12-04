@@ -82,6 +82,12 @@ const TREATMENTS = [
   { category: "facial", name: "Skin Renewal Peel", duration: "90 min", price: "$220", badge: "Premium", image: "images/svc-renewal-peel-mask.webp",
     desc: "A renewing chemical peel that refines skin texture and tone.",
     steps: [] },
+  { category: "facial", name: "Advanced Microneedling", duration: "", price: "$169", badge: "New", image: "images/svc-microneedling.webp",
+    desc: "Collagen induction therapy with a precision microneedling pen to smooth texture, refine pores and soften fine lines.",
+    steps: ["Deep Cleanse", "Numbing", "Microneedling", "Soothing Serum & Mask"] },
+  { category: "facial", name: "Premium Microneedling", duration: "", price: "$199", badge: "Premium", image: "images/svc-microneedling.webp",
+    desc: "Our deeper microneedling treatment with a targeted serum infusion for scars, texture and a brighter, firmer-looking complexion.",
+    steps: ["Deep Cleanse", "Numbing", "Microneedling", "Serum Infusion", "LED Light Therapy"] },
 
   // LASH
   { category: "lash", name: "Classic Full Set", duration: "", price: "$110+", badge: "", image: "images/svc-lash-eye.webp",
@@ -188,6 +194,8 @@ const PRICE_MENU = {
     ["Premium Facials", "", [
       ["Brightening Facial", "$140", "60 min"], ["Age-Defying Facial", "$160", "75 min"], ["Hydro Glow Facial", "$180", "75 min"],
       ["Skin Renewal Peel", "$220", "90 min"], ["Platinum Elite Peel Facial", "$300", "120 min"]]],
+    ["Microneedling", "", [
+      ["Advanced Microneedling", "$169"], ["Premium Microneedling", "$199"]]],
     ["Platinum Facial Collection", "", [
       ["Platinum Silver", "$220", "75 min"], ["Platinum Gold", "$250", "90 min"], ["Platinum Diamond", "$280", "105 min"],
       ["Platinum Elite Peel Facial", "$300", "120 min"]]],
