@@ -212,6 +212,7 @@ const VI_DICT = {
   "Skin rejuvenation with microneedling": "Trẻ hóa da bằng lăn kim",
   "Beyond Skincare — a relaxing mask": "Hơn cả chăm sóc da — mặt nạ thư giãn",
   "Your first-visit facial": "Buổi facial đầu tiên của bạn",
+  "PMU brows — soft, fresh and natural": "Chân mày PMU — mềm mại, tươi tắn, tự nhiên",
   "Take a moment for yourself": "Dành một chút thời gian cho bản thân",
   "Self-care for men": "Chăm sóc bản thân cho phái mạnh",
   "Today's story — a day at V Angel": "Câu chuyện hôm nay — một ngày tại V Angel",

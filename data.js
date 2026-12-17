@@ -343,6 +343,7 @@ const RIMAN = [
    [tên file, tiêu đề, hướng "v" dọc / "h" ngang, thời lượng]
    Mỗi video có 3 file: tên.mp4 (đầy đủ, có tiếng), tên-preview.mp4 (6 giây), tên.jpg (ảnh bìa) */
 const VIDEOS = [
+  ["v-pmu-brows", "PMU brows — soft, fresh and natural", "v", "1:03"],
   ["v-lash-story", "Lash extensions — a client's story", "v", "1:00"],
   ["v-luxury-facial", "Angel Nails Luxury Facial", "v", "6:56"],
   ["v-microneedling", "Skin rejuvenation with microneedling", "v", "0:31"],
