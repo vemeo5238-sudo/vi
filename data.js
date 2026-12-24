@@ -79,7 +79,7 @@ const TREATMENTS = [
   { category: "facial", name: "Age-Defying Facial", duration: "75 min", price: "$160", badge: "Premium", image: "images/svc-age-defying-new.webp",
     desc: "Lifting massage, collagen and anti-aging serum for firmer, younger-looking skin.",
     steps: ["Lifting Massage", "Collagen Treatment", "LED Light Therapy", "Anti-Aging Serum"] },
-  { category: "facial", name: "Skin Renewal Peel", duration: "90 min", price: "$220", badge: "Premium", image: "images/svc-renewal-peel-mask.webp",
+  { category: "facial", name: "Skin Renewal Peel", duration: "90 min", price: "$220", badge: "Premium", image: "images/svc-skin-renewal-ba.webp",
     desc: "A renewing chemical peel that refines skin texture and tone.",
     steps: [] },
   { category: "facial", name: "Advanced Microneedling", duration: "", price: "$169", badge: "New", image: "images/svc-microneedling.webp",
@@ -102,7 +102,7 @@ const TREATMENTS = [
     desc: "Our fullest, darkest set \u2014 ultra-fine fans for maximum drama that still feels light.", steps: [] },
   { category: "lash", name: "Cluster Lashes (Temporary)", duration: "", price: "$50+", badge: "", image: "images/svc-lash-cluster.webp",
     desc: "Temporary cluster lashes — a quick glam look for parties and events.", steps: [] },
-  { category: "lash", name: "Korean Lash Lift", duration: "", price: "$90+", badge: "", image: "images/svc-lash-lift.webp",
+  { category: "lash", name: "Korean Lash Lift", duration: "", price: "$90+", badge: "", image: "images/svc-lash-lift-ba1.webp", image2: "images/svc-lash-lift-ba2.webp",
     desc: "Korean-style lift and curl for your natural lashes. With tint: $100+.", steps: [] },
 
   // BROW

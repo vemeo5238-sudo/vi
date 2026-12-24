@@ -249,7 +249,10 @@ function locationCard(l) {
 
 /* ---------- Thẻ dịch vụ ---------- */
 function treatmentCard(t, i = 0) {
-  const media = t.image ? `<img src="${t.image}" alt="${t.name}" loading="lazy" />` : ICONS[t.category];
+  const img = (s, n = "") => `<img src="${s}" alt="${t.name}${n}" loading="lazy" />`;
+  const media = !t.image ? ICONS[t.category] : !t.image2 ? img(t.image)
+    : `<div class="card__slides" tabindex="0" aria-label="${t.name} photos">${img(t.image)}${img(t.image2, " 2")}</div>
+        <button type="button" class="card__next" aria-label="Next photo">›</button>`;
   return `
     <article class="card" style="animation-delay:${i * 60}ms">
       <div class="card__media card__media--${t.category}">
@@ -715,4 +718,12 @@ document.addEventListener("click", e => {
   const txt = b.dataset.copy;
   const done = () => { const o = b.textContent; b.textContent = "Copied ✓"; setTimeout(() => (b.textContent = o), 1500); };
   if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, done); else done();
+});
+
+/* Thẻ dịch vụ có 2 ảnh: vuốt ngang hoặc bấm mũi tên */
+document.addEventListener("click", e => {
+  const b = e.target.closest(".card__next");
+  if (!b) return;
+  const s = b.previousElementSibling;
+  s.scrollTo({ left: s.scrollLeft > s.clientWidth / 2 ? 0 : s.clientWidth, behavior: "smooth" });
 });

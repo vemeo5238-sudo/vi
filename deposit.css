@@ -56,3 +56,10 @@ body[data-page="home"] .sidetab { top: 50% !important; transform: translateY(-50
 .sidetab .sidetab__close { width: 20px; height: 20px; font-size: 13px; right: -10px; top: -12px; }
 .sidetab .sidetab__btn:first-of-type { background: #111; color: #e7c98f; border: 1px solid #c9a868; border-left: 0; border-radius: 0 0 0 6px; }
 .sidetab .sidetab__btn--2 { margin-top: 4px; background: #fff; color: #1d1a16; border-top: 0; border-radius: 0 6px 0 0; }
+
+/* The dich vu co 2 anh */
+.card__slides { width: 100%; height: 100%; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.card__slides::-webkit-scrollbar { display: none; }
+.card__media .card__slides img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
+.card:hover .card__slides img { transform: none; }
+.card__next { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; padding: 0 0 3px; border: 0; border-radius: 50%; background: rgba(17,17,17,.72); color: #e7c98f; font-size: 22px; line-height: 1; cursor: pointer; z-index: 1; }
