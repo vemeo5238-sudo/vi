@@ -63,3 +63,13 @@ body[data-page="home"] .sidetab { top: 50% !important; transform: translateY(-50
 .card__media .card__slides img { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
 .card:hover .card__slides img { transform: none; }
 .card__next { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; padding: 0 0 3px; border: 0; border-radius: 50%; background: rgba(17,17,17,.72); color: #e7c98f; font-size: 22px; line-height: 1; cursor: pointer; z-index: 1; }
+
+/* Real Results: anh dau rong 2 cot, 4 cot tren may tinh / 2 cot tren dien thoai */
+.gallery[data-cols="4"] { grid-template-columns: repeat(4, 1fr); }
+.gallery[data-cols="4"] .gitem:first-child { grid-column: span 2; aspect-ratio: auto; position: relative; }
+.gallery[data-cols="4"] .gitem:first-child img { position: absolute; inset: 0; object-position: 50% 62%; }
+@media (max-width: 760px) {
+  .gallery[data-cols="4"] { grid-template-columns: repeat(2, 1fr); }
+  .gallery[data-cols="4"] .gitem:first-child { aspect-ratio: 8 / 5.6; }
+  .gallery[data-cols="4"] .gitem:first-child img { object-position: 50% 80%; }
+}

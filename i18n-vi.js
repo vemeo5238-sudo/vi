@@ -371,6 +371,7 @@ const VI_DICT = {
 
   /* ---------- Kết quả thật + bộ sưu tập ---------- */
   "Real Results": "Kết quả thật",
+  "Skin Renewal — before & after": "Tái tạo da — trước và sau",
   "Real results from real clients": "Kết quả thật từ khách hàng thật",
   "Before-and-after photos from treatments at V Angel. Tap a photo to enlarge.": "Ảnh trước và sau khi làm dịch vụ tại V Angel. Bấm vào ảnh để phóng to.",
   "Real Results — after a facial + 2 weeks of home care": "Kết quả thật — sau một buổi facial + 2 tuần chăm sóc tại nhà",

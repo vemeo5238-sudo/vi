@@ -79,7 +79,7 @@ const TREATMENTS = [
   { category: "facial", name: "Age-Defying Facial", duration: "75 min", price: "$160", badge: "Premium", image: "images/svc-age-defying-new.webp",
     desc: "Lifting massage, collagen and anti-aging serum for firmer, younger-looking skin.",
     steps: ["Lifting Massage", "Collagen Treatment", "LED Light Therapy", "Anti-Aging Serum"] },
-  { category: "facial", name: "Skin Renewal Peel", duration: "90 min", price: "$220", badge: "Premium", image: "images/svc-skin-renewal-ba.webp",
+  { category: "facial", name: "Skin Renewal Peel", duration: "90 min", price: "$220", badge: "Premium", image: "images/svc-renewal-peel-mask.webp",
     desc: "A renewing chemical peel that refines skin texture and tone.",
     steps: [] },
   { category: "facial", name: "Advanced Microneedling", duration: "", price: "$169", badge: "New", image: "images/svc-microneedling.webp",
@@ -296,6 +296,7 @@ const LABELS = { facial: "Facial", lash: "Lash", brow: "Brow", pmu: "PMU & Brows
 /* ---------- Thư viện ảnh (thư mục images/gallery) ---------- */
 const GALLERY = {
   results: [
+    ["result-7", "Skin Renewal — before & after"],
     ["result-6", "Skin Transformation — ICD Radiansome™100, after 2 months"],
     ["result-1", "Real Results — after a facial + 2 weeks of home care"],
     ["result-2", "The Eye Ritual — a smoother-looking eye area"],

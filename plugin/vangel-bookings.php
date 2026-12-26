@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: V Angel Bookings
- * Description: Lưu khách đặt lịch / yêu cầu tư vấn từ website V Angel và gửi email báo cho tiệm. Xem tại menu "Khách đặt lịch".
- * Version: 1.2.0
+ * Description: Lưu khách đặt lịch / yêu cầu tư vấn từ website V Angel và gửi email báo cho tiệm và cho khách. Xem tại menu "Khách đặt lịch".
+ * Version: 1.3.0
  * Author: V Angel
  * Text Domain: vangel-bookings
  */
@@ -92,6 +92,108 @@ function vangel_bk_kind_label( $k ) {
 function vangel_bk_email_to() {
 	$e = get_option( 'vangel_bk_email', VANGEL_BK_DEFAULT_EMAIL );
 	return is_email( $e ) ? $e : get_option( 'admin_email' );
+}
+
+/* ---------- Email gửi cho khách (tiếng Anh) ---------- */
+const VANGEL_BK_DEPOSIT = array( 'amount' => '$25', 'zelle' => '(857) 218-8777', 'venmo' => 'Vi-LeElina' );
+
+function vangel_bk_address( $loc ) {
+	$a = array(
+		'Springdale'  => '1602 E Robinson Ave #K, Springdale, AR 72764',
+		'Bentonville' => 'Room 6, 1724 SE Moberly Ln, Bentonville, AR 72712',
+	);
+	return isset( $a[ $loc ] ) ? $a[ $loc ] : '';
+}
+
+/* Tên / dịch vụ do người lạ gõ vào form: bỏ ký tự tạo được link để không ai mượn email tiệm gửi thư rác. */
+function vangel_bk_clean( $s, $max ) {
+	$s = preg_replace( '/[^\p{L}\p{M}\p{N} \'’&+,()|–—-]+/u', ' ', (string) $s );
+	return mb_substr( trim( preg_replace( '/\s+/u', ' ', (string) $s ) ), 0, $max );
+}
+
+/* $type: 'request' = vừa đặt lịch, 'consult' = vừa gửi form tư vấn, 'confirmed' = tiệm đã xác nhận */
+function vangel_bk_customer_email( $id, $type ) {
+	$m = function ( $k ) use ( $id ) {
+		return (string) get_post_meta( $id, '_va_' . $k, true );
+	};
+	$confirmed = 'confirmed' === $type;
+	$consult   = 'consult' === $type;
+	$name      = vangel_bk_clean( $m( 'name' ), 40 );
+	$service   = vangel_bk_clean( $m( 'service' ), 80 );
+	if ( 0 === strpos( $service, 'Not sure' ) ) {
+		$service = 'Not decided yet — we will help you choose';
+	}
+	$rows = array( 'Service' => $service );
+	$date = DateTime::createFromFormat( '!Y-m-d', $m( 'date' ) );
+	if ( $date ) {
+		$rows['Date'] = $date->format( 'l, F j, Y' );
+	}
+	$time = DateTime::createFromFormat( '!H:i', $m( 'time' ) );
+	if ( $time ) {
+		$rows['Time'] = $time->format( 'g:i A' );
+	}
+	$addr = vangel_bk_address( $m( 'location' ) );
+	if ( '' !== $addr ) {
+		$rows['Location'] = 'V Angel ' . $m( 'location' ) . ' — ' . $addr;
+	}
+	if ( $confirmed && 'paid' === $m( 'deposit' ) ) {
+		$rows['Deposit'] = VANGEL_BK_DEPOSIT['amount'] . ' received — applied to your service total';
+	}
+
+	$subject = $confirmed ? 'Your V Angel appointment is confirmed' : 'We received your V Angel appointment request';
+	$title   = $confirmed ? 'Your appointment is confirmed' : 'Thank you for your request';
+	$intro   = $confirmed
+		? 'We look forward to seeing you! Here are your appointment details:'
+		: 'We have received your appointment request. It is not confirmed yet. Here is what you asked for:';
+
+	if ( $consult ) {
+		$subject = 'We received your request — V Angel';
+		$title   = 'Thank you for contacting us';
+		$intro   = 'We have received your request. Our team will contact you soon to help you.';
+	}
+
+	$h  = '<div style="background:#faf7f2;padding:24px 12px;font-family:Arial,Helvetica,sans-serif;color:#1d1a16;font-size:15px;line-height:1.6">';
+	$h .= '<div style="max-width:520px;margin:0 auto;background:#ffffff;border:1px solid #eadfcb">';
+	$h .= '<div style="background:#111111;color:#e7c98f;padding:18px 24px;font-family:Georgia,serif;font-size:20px;letter-spacing:1px">V Angel Facial &amp; Nail Spa</div>';
+	$h .= '<div style="padding:24px"><h1 style="margin:0 0 14px;font-family:Georgia,serif;font-weight:normal;font-size:24px">' . esc_html( $title ) . '</h1>';
+	$h .= '<p style="margin:0 0 14px">Hi ' . esc_html( '' !== $name ? $name : 'there' ) . ',</p><p style="margin:0 0 14px">' . esc_html( $intro ) . '</p>';
+	$h .= '<table role="presentation" style="width:100%;border-collapse:collapse;margin:0 0 18px">';
+	foreach ( $rows as $k => $v ) {
+		$h .= '<tr><td style="padding:9px 12px 9px 0;border-bottom:1px solid #eee3d0;color:#8a6d3b;vertical-align:top;width:80px">' . esc_html( $k ) . '</td><td style="padding:9px 0;border-bottom:1px solid #eee3d0"><strong>' . esc_html( $v ) . '</strong></td></tr>';
+	}
+	$h .= '</table>';
+	if ( 'request' === $type ) {
+		$h .= '<p style="margin:0 0 6px"><strong>Next step: ' . esc_html( VANGEL_BK_DEPOSIT['amount'] ) . ' deposit</strong></p>';
+		$h .= '<p style="margin:0 0 10px">Your deposit holds the appointment and is applied to your service total. If you have already sent it, thank you!</p>';
+		$h .= '<p style="margin:0 0 14px">Zelle: <strong>' . esc_html( VANGEL_BK_DEPOSIT['zelle'] ) . '</strong><br>Venmo: <a style="color:#8a6d3b" href="https://venmo.com/u/' . esc_attr( VANGEL_BK_DEPOSIT['venmo'] ) . '"><strong>@' . esc_html( VANGEL_BK_DEPOSIT['venmo'] ) . '</strong></a></p>';
+		$h .= '<p style="margin:0 0 14px">Once we receive your deposit, our team will contact you to confirm.</p>';
+	}
+	if ( ! $consult ) {
+		$h .= '<p style="margin:0 0 14px">Need to reschedule? Please let us know in advance. Deposits are non-refundable if you cancel without prior notice or miss your appointment.</p>';
+	}
+	$h .= '<p style="margin:0">Questions? Call or text Vi at <a style="color:#8a6d3b" href="tel:+18572188777">(857) 218-8777</a>.</p>';
+	$h .= '</div></div></div>';
+	return array( $subject, $h );
+}
+
+function vangel_bk_mail_customer( $id, $type ) {
+	$to = (string) get_post_meta( $id, '_va_email', true );
+	if ( ! is_email( $to ) ) {
+		return false;
+	}
+	if ( 'confirmed' !== $type ) {
+		// Tối đa 3 email tự động / ngày cho mỗi địa chỉ.
+		$key = 'vangel_bk_cm_' . md5( strtolower( $to ) );
+		$n   = (int) get_transient( $key );
+		if ( $n >= 3 ) {
+			return false;
+		}
+		set_transient( $key, $n + 1, DAY_IN_SECONDS );
+	}
+	list( $subject, $html ) = vangel_bk_customer_email( $id, $type );
+	$ok = wp_mail( $to, $subject, $html, array( 'Content-Type: text/html; charset=UTF-8', 'Reply-To: ' . vangel_bk_email_to() ) );
+	update_post_meta( $id, '_va_mail_' . $type, $ok ? current_time( 'Y-m-d H:i' ) : 'failed' );
+	return $ok;
 }
 
 /* ---------- Nhận dữ liệu từ website: ?rest_route=/vangel/v1/submit ---------- */
@@ -214,6 +316,9 @@ function vangel_bk_submit( WP_REST_Request $req ) {
 	$sent    = wp_mail( vangel_bk_email_to(), $subject, implode( "\n", $lines ), $headers );
 	update_post_meta( $id, '_va_mailed', $sent ? 'yes' : 'no' );
 
+	// Email báo cho khách: đã nhận lịch đặt / yêu cầu tư vấn.
+	vangel_bk_mail_customer( $id, 'booking' === $kind ? 'request' : 'consult' );
+
 	return array( 'ok' => true, 'id' => $id );
 }
 
@@ -271,7 +376,7 @@ add_action( 'manage_va_booking_posts_custom_column', function ( $col, $id ) {
 			break;
 		case 'va_status':
 			$s   = $m( 'status' ) ?: 'new';
-			$map = array( 'new' => array( 'Mới', '#d63638' ), 'contacted' => array( 'Đã liên hệ', '#dba617' ), 'done' => array( 'Xong', '#00a32a' ) );
+			$map = array( 'new' => array( 'Mới', '#d63638' ), 'contacted' => array( 'Đã liên hệ', '#996800' ), 'confirmed' => array( 'Đã xác nhận', '#2271b1' ), 'done' => array( 'Xong', '#00a32a' ) );
 			$x   = isset( $map[ $s ] ) ? $map[ $s ] : $map['new'];
 			echo '<span style="color:' . esc_attr( $x[1] ) . ';font-weight:600">' . esc_html( $x[0] ) . '</span>';
 			break;
@@ -322,14 +427,26 @@ add_action( 'add_meta_boxes_va_booking', function () {
 		echo '</select></td></tr>';
 		$s = $m( 'status' ) ?: 'new';
 		echo '<tr><th>Trạng thái</th><td><select name="va_status">';
-		foreach ( array( 'new' => 'Mới', 'contacted' => 'Đã liên hệ', 'done' => 'Xong' ) as $val => $lab ) {
+		foreach ( array( 'new' => 'Mới', 'contacted' => 'Đã liên hệ', 'confirmed' => 'Đã xác nhận (gửi email cho khách)', 'done' => 'Xong' ) as $val => $lab ) {
 			echo '<option value="' . esc_attr( $val ) . '"' . selected( $s, $val, false ) . '>' . esc_html( $lab ) . '</option>';
 		}
 		echo '</select></td></tr>';
+		$say = function ( $v ) {
+			return '' === $v ? 'Chưa gửi' : ( 'failed' === $v ? 'Gửi bị lỗi' : 'Đã gửi lúc ' . $v );
+		};
+		if ( 'booking' === $kind ) {
+			echo '<tr><th>Email cho khách</th><td>Đã nhận yêu cầu: ' . esc_html( $say( $m( 'mail_request' ) ) ) . '<br>Xác nhận lịch: ' . esc_html( $say( $m( 'mail_confirmed' ) ) );
+			if ( 'auto-draft' !== $post->post_status ) {
+				echo '<p><button type="submit" class="button button-primary button-large" name="va_confirm" value="1">' . ( in_array( $m( 'mail_confirmed' ), array( '', 'failed' ), true ) ? 'Xác nhận lịch & gửi email cho khách' : 'Lưu & gửi lại email xác nhận' ) . '</button></p>';
+			}
+			echo '</td></tr>';
+		} else {
+			echo '<tr><th>Email cho khách</th><td>Đã nhận yêu cầu tư vấn: ' . esc_html( $say( $m( 'mail_consult' ) ) ) . '</td></tr>';
+		}
 		if ( $m( 'page' ) ) {
 			echo '<tr><th>Gửi từ trang</th><td>' . esc_html( $m( 'page' ) ) . '</td></tr>';
 			$mailed = $m( 'mailed' );
-			echo '<tr><th>Email báo</th><td>' . ( 'yes' === $mailed ? 'Đã gửi' : 'Chưa gửi được' ) . '</td></tr>';
+			echo '<tr><th>Email báo tiệm</th><td>' . ( 'yes' === $mailed ? 'Đã gửi' : 'Chưa gửi được' ) . '</td></tr>';
 		} else {
 			echo '<tr><th></th><td><em>Khách do tiệm tự thêm.</em></td></tr>';
 		}
@@ -362,7 +479,7 @@ add_action( 'save_post_va_booking', function ( $id ) {
 		return;
 	}
 	$s = isset( $_POST['va_status'] ) ? sanitize_key( wp_unslash( $_POST['va_status'] ) ) : 'new';
-	if ( in_array( $s, array( 'new', 'contacted', 'done' ), true ) ) {
+	if ( in_array( $s, array( 'new', 'contacted', 'confirmed', 'done' ), true ) ) {
 		update_post_meta( $id, '_va_status', $s );
 	}
 	$dp = isset( $_POST['va_deposit'] ) ? sanitize_key( wp_unslash( $_POST['va_deposit'] ) ) : '';
@@ -384,9 +501,37 @@ add_action( 'save_post_va_booking', function ( $id ) {
 	if ( $dup && 'booking' === get_post_meta( $id, '_va_kind', true ) ) {
 		set_transient( 'vangel_bk_dup_' . get_current_user_id(), $dup, 60 );
 	}
+
+	// Tiệm xác nhận: bấm nút (gửi / gửi lại) hoặc đổi trạng thái sang "Đã xác nhận" (gửi một lần).
+	$press = ! empty( $_POST['va_confirm'] );
+	if ( $press ) {
+		update_post_meta( $id, '_va_status', 'confirmed' );
+	}
+	$first = 'confirmed' === $s && in_array( (string) get_post_meta( $id, '_va_mail_confirmed', true ), array( '', 'failed' ), true );
+	if ( 'booking' === get_post_meta( $id, '_va_kind', true ) && ( $press || $first ) ) {
+		if ( '' === (string) get_post_meta( $id, '_va_email', true ) ) {
+			$note = 'noemail';
+		} elseif ( '' === (string) get_post_meta( $id, '_va_date', true ) || '' === (string) get_post_meta( $id, '_va_time', true ) ) {
+			$note = 'nodate';
+		} else {
+			$note = vangel_bk_mail_customer( $id, 'confirmed' ) ? 'sent' : 'failed';
+		}
+		set_transient( 'vangel_bk_cf_' . get_current_user_id(), $note, 60 );
+	}
 } );
 
 add_action( 'admin_notices', function () {
+	$cf  = get_transient( 'vangel_bk_cf_' . get_current_user_id() );
+	$msg = array(
+		'sent'    => array( 'success', 'Đã gửi email xác nhận cho khách.' ),
+		'failed'  => array( 'error', 'Đã lưu nhưng CHƯA gửi được email cho khách. Hãy gọi hoặc nhắn khách, hoặc bấm gửi lại.' ),
+		'noemail' => array( 'warning', 'Đã lưu. Khách này không có email nên không gửi được email xác nhận.' ),
+		'nodate'  => array( 'warning', 'Đã lưu nhưng chưa gửi email: hãy chọn ngày và giờ hẹn rồi bấm lại.' ),
+	);
+	if ( $cf && isset( $msg[ $cf ] ) ) {
+		delete_transient( 'vangel_bk_cf_' . get_current_user_id() );
+		echo '<div class="notice notice-' . esc_attr( $msg[ $cf ][0] ) . '"><p>' . esc_html( $msg[ $cf ][1] ) . '</p></div>';
+	}
 	$dup = get_transient( 'vangel_bk_dup_' . get_current_user_id() );
 	if ( $dup ) {
 		delete_transient( 'vangel_bk_dup_' . get_current_user_id() );
